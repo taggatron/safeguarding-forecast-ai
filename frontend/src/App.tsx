@@ -35,11 +35,11 @@ import type {
 
 type NavTab =
   | 'overview'
+  | 'data_explorer'
   | 'explorer'
   | 'esoteric_forecast'
   | 'comparison'
   | 'trends'
-  | 'data_explorer'
   | 'telemetry'
   | 'data';
 
@@ -52,11 +52,11 @@ const DEFAULT_SCENARIO: ScenarioAssumptions = {
 
 const VALID_TABS: NavTab[] = [
   'overview',
+  'data_explorer',
   'explorer',
   'esoteric_forecast',
   'comparison',
   'trends',
-  'data_explorer',
   'telemetry',
   'data',
 ];
@@ -201,6 +201,7 @@ export function App() {
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'data_explorer', label: 'Data Explorer', icon: <Search className="h-4 w-4" /> },
     { id: 'explorer', label: 'Forecast Explorer', icon: <Sliders className="h-4 w-4" /> },
     {
       id: 'esoteric_forecast',
@@ -209,7 +210,6 @@ export function App() {
     },
     { id: 'comparison', label: 'Model Comparison', icon: <Scale className="h-4 w-4" /> },
     { id: 'trends', label: 'Trends & Insights', icon: <TrendingUp className="h-4 w-4" /> },
-    { id: 'data_explorer', label: 'Data Explorer', icon: <Search className="h-4 w-4" /> },
     { id: 'telemetry', label: 'Early-Warning Telemetry', icon: <Activity className="h-4 w-4" /> },
     { id: 'data', label: 'Data Management', icon: <Database className="h-4 w-4" /> },
   ];
@@ -340,6 +340,8 @@ export function App() {
               />
             )}
 
+            {activeTab === 'data_explorer' && <DataExplorerPage />}
+
             {activeTab === 'explorer' && (
               <ForecastExplorerPage
                 datasetSummary={datasetSummary}
@@ -402,8 +404,6 @@ export function App() {
                 isLoading={isLoading}
               />
             )}
-
-            {activeTab === 'data_explorer' && <DataExplorerPage />}
 
             {activeTab === 'telemetry' && (
               <EsotericTelemetryPage
