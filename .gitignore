@@ -43,3 +43,14 @@ Attendance_dash/data/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+db/
+data/
+*.csv
+*.xlsx
+*.jsonl
+!sample_safeguarding_data.csv
+!frontend/public/south_devon_college_safeguarding_template.csv
+
+# Detached iCloud-immune Git object directory
+.git.nosync/
+

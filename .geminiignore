@@ -40,3 +40,9 @@ Attendance_dash/data/
 *.sqlite-wal
 *.bak
 *.jsonl
+data/
+data/**
+*.csv
+*.xlsx
+!sample_safeguarding_data.csv
+!frontend/public/south_devon_college_safeguarding_template.csv
