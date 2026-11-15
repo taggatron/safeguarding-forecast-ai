@@ -50,8 +50,27 @@ const DEFAULT_SCENARIO: ScenarioAssumptions = {
   reporting_change_assumed: null,
 };
 
+const VALID_TABS: NavTab[] = [
+  'overview',
+  'explorer',
+  'esoteric_forecast',
+  'comparison',
+  'trends',
+  'data_explorer',
+  'telemetry',
+  'data',
+];
+
+function getInitialTab(): NavTab {
+  if (typeof window !== 'undefined') {
+    const param = new URLSearchParams(window.location.search).get('tab') as NavTab | null;
+    if (param && VALID_TABS.includes(param)) return param;
+  }
+  return 'overview';
+}
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<NavTab>('overview');
+  const [activeTab, setActiveTab] = useState<NavTab>(getInitialTab);
 
   // Shared filter and model states
   const [selectedModel, setSelectedModel] = useState<string>('lightgbm_mlforecast');
