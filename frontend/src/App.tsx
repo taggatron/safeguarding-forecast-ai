@@ -12,6 +12,7 @@ import {
   Building2,
   Lock,
   Sparkles,
+  Search,
 } from 'lucide-react';
 import { apiClient } from './lib/api';
 import { OverviewPage } from './pages/OverviewPage';
@@ -19,6 +20,7 @@ import { ForecastExplorerPage } from './pages/ForecastExplorerPage';
 import { EsotericForecastPage } from './pages/EsotericForecastPage';
 import { ModelComparisonPage } from './pages/ModelComparisonPage';
 import { TrendsInsightsPage } from './pages/TrendsInsightsPage';
+import { DataExplorerPage } from './pages/DataExplorerPage';
 import { DataManagementPage } from './pages/DataManagementPage';
 import { EsotericTelemetryPage } from './pages/EsotericTelemetryPage';
 import type {
@@ -37,6 +39,7 @@ type NavTab =
   | 'esoteric_forecast'
   | 'comparison'
   | 'trends'
+  | 'data_explorer'
   | 'telemetry'
   | 'data';
 
@@ -187,6 +190,7 @@ export function App() {
     },
     { id: 'comparison', label: 'Model Comparison', icon: <Scale className="h-4 w-4" /> },
     { id: 'trends', label: 'Trends & Insights', icon: <TrendingUp className="h-4 w-4" /> },
+    { id: 'data_explorer', label: 'Data Explorer', icon: <Search className="h-4 w-4" /> },
     { id: 'telemetry', label: 'Early-Warning Telemetry', icon: <Activity className="h-4 w-4" /> },
     { id: 'data', label: 'Data Management', icon: <Database className="h-4 w-4" /> },
   ];
@@ -379,6 +383,8 @@ export function App() {
                 isLoading={isLoading}
               />
             )}
+
+            {activeTab === 'data_explorer' && <DataExplorerPage />}
 
             {activeTab === 'telemetry' && (
               <EsotericTelemetryPage

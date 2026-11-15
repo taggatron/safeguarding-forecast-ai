@@ -1,7 +1,10 @@
 import rawSnapshot from './precomputedSnapshot.json';
 import rawEsotericForecastSnapshot from './esotericForecastSnapshot.json';
+import rawDataExplorerSnapshot from './dataExplorerSnapshot.json';
 import type {
   BacktestResponse,
+  DataExplorerRequest,
+  DataExplorerResponse,
   DatasetSummaryResponse,
   DataValidationReport,
   EsotericAdmittedFeature,
@@ -18,6 +21,7 @@ import type {
 
 const snapshot = rawSnapshot as any;
 const esoForecastSnapshot = rawEsotericForecastSnapshot as any;
+const dataExplorerSnapshot = rawDataExplorerSnapshot as any;
 
 // Runtime state when operating in serverless/static edge mode on Vercel
 let activeDatasetSummary: DatasetSummaryResponse = structuredClone(snapshot.dataset_summary);
@@ -842,6 +846,55 @@ export const vercelFallbackEngine = {
       historical_series: histScaled,
       forecast_series: forecastScaled,
     };
+  },
+
+  exploreDataFactors(req: DataExplorerRequest): DataExplorerResponse {
+    const grain = req.dataset_grain === 'monthly_dataset' ? 'monthly_dataset' : 'weekly_panel';
+    const validModels = ['logistic_mle', 'binomial_logit', 'lasso_l1', 'negbin_irr'];
+    const mType = validModels.includes(req.model_type) ? req.model_type : 'logistic_mle';
+    const qStr = [50, 75, 90].includes(req.surge_quantile) ? String(req.surge_quantile) : '75';
+
+    let baseRes: DataExplorerResponse;
+    if (!req.use_lagged_behavioural && mType === 'logistic_mle' && qStr === '75') {
+      baseRes = structuredClone(
+        dataExplorerSnapshot[grain]?.contemporaneous_logistic_p75 ||
+          dataExplorerSnapshot[grain]?.[mType]?.[qStr]
+      );
+    } else {
+      baseRes = structuredClone(
+        dataExplorerSnapshot[grain]?.[mType]?.[qStr] ||
+          dataExplorerSnapshot[grain]?.['logistic_mle']?.['75']
+      );
+    }
+
+    baseRes.use_lagged_behavioural = Boolean(req.use_lagged_behavioural);
+    const cohort = req.cohort_filter || 'All';
+    baseRes.cohort_filter = cohort;
+
+    if (cohort !== 'All' && baseRes.available_cohorts.includes(cohort)) {
+      const nCohorts = Math.max(1, baseRes.available_cohorts.length);
+      const subObs = Math.max(24, Math.round(baseRes.summary.n_observations / nCohorts));
+      const subEvents = Math.max(4, Math.round(baseRes.summary.n_surge_events / nCohorts));
+      const filteredRecords = baseRes.sample_records.filter((r) =>
+        String(r.cohort || '').includes(cohort)
+      );
+      baseRes.summary = {
+        ...baseRes.summary,
+        n_observations: subObs,
+        n_surge_events: subEvents,
+        surge_event_rate_pct: Number(((subEvents / subObs) * 100).toFixed(1)),
+      };
+      if (filteredRecords.length > 0) {
+        baseRes.sample_records = filteredRecords;
+      }
+    }
+
+    if (grain === 'monthly_dataset') {
+      baseRes.is_synthetic = activeDatasetSummary.is_synthetic;
+      baseRes.governance_banner = activeDatasetSummary.governance_banner;
+    }
+
+    return baseRes;
   },
 };
 

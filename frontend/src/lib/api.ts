@@ -2,6 +2,8 @@ import { vercelFallbackEngine } from './vercelFallbackEngine';
 import esotericTelemetrySnapshot from './esotericTelemetrySnapshot.json';
 import type {
   BacktestResponse,
+  DataExplorerRequest,
+  DataExplorerResponse,
   DatasetSummaryResponse,
   DataValidationReport,
   EsotericForecastRequest,
@@ -255,6 +257,18 @@ export const apiClient = {
         body: JSON.stringify(req),
       },
       () => vercelFallbackEngine.generateEsotericForecast(req)
+    );
+  },
+
+  exploreDataFactors(req: DataExplorerRequest): Promise<DataExplorerResponse> {
+    return fetchWithFallback(
+      `${API_BASE}/data-explorer`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req),
+      },
+      () => vercelFallbackEngine.exploreDataFactors(req)
     );
   },
 };

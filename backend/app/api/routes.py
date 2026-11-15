@@ -341,5 +341,37 @@ def create_esoteric_forecast(req: EsotericForecastRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail=f"Esoteric forecasting engine error: {exc}") from exc
 
 
+class DataExplorerRequest(BaseModel):
+    dataset_grain: str = "weekly_panel"
+    model_type: str = "logistic_mle"
+    surge_quantile: int = 75
+    cohort_filter: str = "All"
+    use_lagged_behavioural: bool = True
+
+
+@router.post("/data-explorer")
+def explore_data_factors(req: DataExplorerRequest) -> Dict[str, Any]:
+    """
+    Run aggregate cohort-level Logistic Regression, Grouped Binomial Logit, L1-Sparse Lasso,
+    or Negative Binomial Rate GLM to examine behavioural, socioeconomic, and calendar factors
+    contributing to safeguarding referral volumes.
+    """
+    from app.services.data_explorer_service import data_explorer_service
+
+    try:
+        return data_explorer_service.analyze_factors(
+            dataset_grain=req.dataset_grain,
+            model_type=req.model_type,
+            surge_quantile=req.surge_quantile,
+            cohort_filter=req.cohort_filter,
+            use_lagged_behavioural=req.use_lagged_behavioural,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Data explorer inference error: {exc}") from exc
+
+
+
 
 

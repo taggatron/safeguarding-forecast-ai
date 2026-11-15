@@ -501,3 +501,132 @@ export interface EsotericForecastResponse {
   mathematical_notes: string[];
 }
 
+export interface DataExplorerModelMeta {
+  id: string;
+  name: string;
+  short_name: string;
+  effect_label: string;
+  family: string;
+  description: string;
+}
+
+export interface DataExplorerFactorRow {
+  key: string;
+  label: string;
+  short_label: string;
+  domain: string;
+  unit: string;
+  is_binary: boolean;
+  scale_note: string;
+  description: string;
+  beta_std: number;
+  se_std: number;
+  raw_slope: number;
+  effect_ratio: number;
+  ci_lower_95: number;
+  ci_upper_95: number;
+  z_stat: number;
+  p_value: number;
+  q_value: number;
+  significance: string;
+  is_significant: boolean;
+  ame_pp: number;
+  vif: number;
+  direction: string;
+  sample_mean: number;
+  sample_sd: number;
+  sample_min: number;
+  sample_max: number;
+  sample_median: number;
+}
+
+export interface DataExplorerFactorProfile {
+  key: string;
+  label: string;
+  unit: string;
+  is_binary: boolean;
+  y_axis_unit: string;
+  response_curve: {
+    x: number;
+    predicted: number;
+    ci_band: [number, number];
+    lower_95: number;
+    upper_95: number;
+  }[];
+  empirical_bins: {
+    bin_label: string;
+    n_obs: number;
+    mean_x: number;
+    surge_rate_pct: number;
+    mean_rate_per_1000: number;
+    mean_referrals: number;
+  }[];
+}
+
+export interface DataExplorerRequest {
+  dataset_grain: 'weekly_panel' | 'monthly_dataset';
+  model_type: 'logistic_mle' | 'binomial_logit' | 'lasso_l1' | 'negbin_irr';
+  surge_quantile: 50 | 75 | 90;
+  cohort_filter: string;
+  use_lagged_behavioural: boolean;
+}
+
+export interface DataExplorerResponse {
+  dataset_grain: 'weekly_panel' | 'monthly_dataset';
+  is_synthetic: boolean;
+  governance_banner: string;
+  cohort_filter: string;
+  available_cohorts: string[];
+  use_lagged_behavioural: boolean;
+  surge_quantile: number;
+  surge_threshold_rate_per_1000: number;
+  model: DataExplorerModelMeta;
+  models_catalog: DataExplorerModelMeta[];
+  summary: {
+    n_observations: number;
+    n_surge_events: number;
+    surge_event_rate_pct: number;
+    mean_referrals: number;
+    mean_rate_per_1000: number;
+    dispersion_var_to_mean: number;
+    nb_alpha: number;
+    cv_roc_auc: number;
+    cv_pr_auc: number;
+    brier_score: number;
+    classification_accuracy_pct: number;
+    pseudo_r2: number;
+    llr_pvalue: number;
+    aic: number;
+    max_vif: number;
+    top_amplifying_factor: DataExplorerFactorRow | null;
+    top_protective_factor: DataExplorerFactorRow | null;
+  };
+  calculator_equation: {
+    raw_intercept: number;
+    baseline_prob_pct: number;
+    mean_enrolments: number;
+    is_count_rate_model: boolean;
+  };
+  factors: DataExplorerFactorRow[];
+  factor_profiles: Record<string, DataExplorerFactorProfile>;
+  diagnostics: {
+    roc_curve: { fpr: number; tpr: number; diagonal: number }[];
+    calibration_curve: {
+      bin: string;
+      predicted_pct: number;
+      observed_pct: number;
+      count: number;
+    }[];
+    correlation_labels: string[];
+    correlation_matrix: number[][];
+    top_correlated_pairs: {
+      factor_a: string;
+      factor_b: string;
+      pearson_r: number;
+      abs_r: number;
+    }[];
+  };
+  sample_records: Record<string, any>[];
+  methodology_notes: string[];
+}
+
