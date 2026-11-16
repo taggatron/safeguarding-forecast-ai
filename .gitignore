@@ -1,5 +1,7 @@
 .venv/
 **/.venv/
+.venv.nosync/
+**/.venv.nosync/
 node_modules/
 **/node_modules/
 dist/
@@ -53,4 +55,8 @@ data/
 
 # Detached iCloud-immune Git object directory
 .git.nosync/
+
+# Local executive & principal briefing handouts
+Principal_Briefing*.pdf
+**/Principal_Briefing*.pdf
 
