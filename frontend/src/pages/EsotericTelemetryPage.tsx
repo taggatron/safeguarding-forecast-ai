@@ -23,6 +23,12 @@ import {
   CardHeader,
   CardTitle,
 } from '../components/ui/primitives';
+import { AdvancedHintBar } from '../components/AdvancedHintBar';
+import { useUiPreferences } from '../context/UiPreferencesContext';
+
+type TelemetryMonitorKey = 'hilbert' | 'hawkes' | 'sheaf';
+
+const MONITOR_KEYS: TelemetryMonitorKey[] = ['hilbert', 'hawkes', 'sheaf'];
 
 interface EsotericTelemetryPageProps {
   selectedProvision: string;
@@ -33,6 +39,10 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
   selectedProvision,
   onSelectProvision,
 }) => {
+  const { prefs } = useUiPreferences();
+  const advanced = prefs.showAdvancedDetails;
+  const [focusedMonitor, setFocusedMonitor] = useState<TelemetryMonitorKey>('hilbert');
+
   const [data, setData] = useState<any | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [retroMode, setRetroMode] = useState<string>('STAGED_CORE_4');
@@ -219,47 +229,58 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
   return (
     <div className="space-y-5">
       {/* Page Header & Provision Filter */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
-              Mathematical Early-Warning Telemetry
+            <h1 className="fluid-title font-display font-extrabold tracking-tight text-slate-900">
+              {advanced ? 'Mathematical Early-Warning Telemetry' : 'Early-Warning Telemetry'}
             </h1>
-            <Badge variant="teal">Strictly Causal (s &gt; t Masked)</Badge>
-            <Badge variant="slate">{telemetry.topology_mode}</Badge>
+            {advanced && (
+              <>
+                <Badge variant="teal">Strictly Causal (s &gt; t Masked)</Badge>
+                <Badge variant="slate">{telemetry.topology_mode}</Badge>
+              </>
+            )}
           </div>
           <p className="mt-1 text-xs sm:text-sm text-slate-600">
-            Low-cognitive-load pastoral phase clocks, peer contagion branching cascades, and sheaf cohomological contextual masking alerts.
+            {advanced
+              ? 'Low-cognitive-load pastoral phase clocks, peer contagion branching cascades, and sheaf cohomological contextual masking alerts.'
+              : 'Monitor termly stress phases, cross-category spillover momentum, and hidden cohort risk signals.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="retro-mode-select" className="text-xs font-semibold text-slate-600">
-              Rollout Mode:
-            </label>
-            <select
-              id="retro-mode-select"
-              data-testid="retro-mode-select"
-              value={retroMode}
-              onChange={(e) => setRetroMode(e.target.value)}
-              className="rounded-xl border border-teal-300 bg-teal-50/70 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-2xs focus:border-teal-600 focus:outline-none"
-            >
-              <option value="STAGED_CORE_4">STAGED_CORE_4 (Default High-Evidence Stack)</option>
-              <option value="TELEMETRY_ONLY">TELEMETRY_ONLY (Zero Forecast Change)</option>
-              <option value="FULL_13_GATED">FULL_13_GATED (13-Module 1-SE Quarantine)</option>
-            </select>
-          </div>
+          {advanced && (
+            <div className="flex items-center gap-1.5">
+              <label htmlFor="retro-mode-select" className="text-xs font-semibold text-slate-600">
+                Rollout Mode:
+              </label>
+              <select
+                id="retro-mode-select"
+                data-testid="retro-mode-select"
+                value={retroMode}
+                onChange={(e) => setRetroMode(e.target.value)}
+                className="rounded-xl border border-teal-300 bg-teal-50/70 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-2xs focus:border-teal-600 focus:outline-none"
+              >
+                <option value="STAGED_CORE_4">STAGED_CORE_4 (Default High-Evidence Stack)</option>
+                <option value="TELEMETRY_ONLY">TELEMETRY_ONLY (Zero Forecast Change)</option>
+                <option value="FULL_13_GATED">FULL_13_GATED (13-Module 1-SE Quarantine)</option>
+              </select>
+            </div>
+          )}
 
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="telemetry-provision" className="text-xs font-semibold text-slate-600">
-              Cohort Scope:
+          <div className="flex flex-col">
+            <label
+              htmlFor="telemetry-provision"
+              className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1"
+            >
+              Cohort Scope
             </label>
             <select
               id="telemetry-provision"
               value={selectedProvision}
               onChange={(e) => onSelectProvision(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs focus:border-teal-500 focus:outline-none"
+              className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs focus:border-teal-500 focus:outline-none"
             >
               <option value="All">Whole College (All Provisions)</option>
               <option value="EPYP">16–18 Study Programmes &amp; EPYP</option>
@@ -270,40 +291,58 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
         </div>
       </div>
 
-      {/* Top 3-Card Summary KPI Ribbon (Immediately visible above the fold) */}
+      {/* Top 3-Card Summary KPI Ribbon (Interactive monitor selector in simplified view) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3" data-testid="telemetry-kpi-ribbon">
-        {kpiRibbon.map((kpi) => (
-          <Card
-            key={kpi.id}
-            className="relative overflow-hidden border-l-4"
-            style={{ borderLeftColor: kpi.status_color }}
-          >
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  {kpi.title}
-                </span>
-                {kpi.is_breach && (
-                  <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-red-700">
-                    2σ BREACH
+        {kpiRibbon.map((kpi, idx) => {
+          const monKey = MONITOR_KEYS[idx] || 'hilbert';
+          const isSelected = !advanced && focusedMonitor === monKey;
+          return (
+            <Card
+              key={kpi.id}
+              onClick={!advanced ? () => setFocusedMonitor(monKey) : undefined}
+              className={`relative overflow-hidden border-l-4 ${
+                !advanced
+                  ? isSelected
+                    ? 'cursor-pointer ring-2 ring-teal-500/35 border-teal-300 shadow-sm'
+                    : 'cursor-pointer hover:border-slate-300 hover:shadow-sm'
+                  : ''
+              }`}
+              style={{ borderLeftColor: kpi.status_color }}
+            >
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    {kpi.title}
                   </span>
-                )}
-              </div>
-              <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                <span
-                  className="font-display text-lg font-extrabold tracking-tight"
-                  style={{ color: kpi.status_color }}
-                >
-                  {kpi.primary_value}
-                </span>
-                <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-800">
-                  {kpi.secondary_metric}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-600">{kpi.subtitle}</p>
-            </CardContent>
-          </Card>
-        ))}
+                  <div className="flex items-center gap-1.5">
+                    {kpi.is_breach && (
+                      <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-red-700">
+                        2σ BREACH
+                      </span>
+                    )}
+                    {!advanced && isSelected && (
+                      <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800 border border-teal-200">
+                        Inspecting
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                  <span
+                    className="font-display text-lg font-extrabold tracking-tight"
+                    style={{ color: kpi.status_color }}
+                  >
+                    {kpi.primary_value}
+                  </span>
+                  <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-800">
+                    {kpi.secondary_metric}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-600">{kpi.subtitle}</p>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Shared Interactive Causal Time Scrubber */}
@@ -313,7 +352,7 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
                 <Calendar className="h-4 w-4 text-teal-600" />
-                <span>Active Evaluation Date (t):</span>
+                <span>Evaluation Date:</span>
               </div>
               <span className="rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-xs font-bold text-teal-300">
                 {telemetry.selected_date}
@@ -328,7 +367,7 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
               )}
               {isLoading && (
                 <span className="text-[11px] font-semibold text-teal-600 animate-pulse">
-                  Updating causal prefix...
+                  Updating...
                 </span>
               )}
             </div>
@@ -354,9 +393,11 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
                 <span>+1d</span>
                 <ChevronRight className="h-3.5 w-3.5" />
               </Button>
-              <span className="ml-2 hidden xl:inline text-[11px] text-slate-500">
-                RMT Sync {(Number(aux.rmt_sync_ratio || 0) * 100).toFixed(1)}% · Fisher-Rao ds={Number(aux.fisher_rao_velocity || 0).toFixed(3)} · FracDiff d*={aux.fractional_d_star}
-              </span>
+              {advanced && (
+                <span className="ml-2 hidden xl:inline text-[11px] text-slate-500">
+                  RMT Sync {(Number(aux.rmt_sync_ratio || 0) * 100).toFixed(1)}% · Fisher-Rao ds={Number(aux.fisher_rao_velocity || 0).toFixed(3)} · FracDiff d*={aux.fractional_d_star}
+                </span>
+              )}
             </div>
           </div>
 
@@ -399,8 +440,46 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
         </CardContent>
       </Card>
 
-      {/* RETROSPECTIVE OVERLAY TOGGLE: FROZEN BASELINE VS. ESOTERIC RESIDUAL ADJUSTMENT */}
-      {retroOverlay && (
+      {/* Simplified Mode: Clean Single-Monitor Focus Switcher */}
+      {!advanced && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="tablist"
+            aria-label="Early-Warning Monitor View"
+            className="inline-flex flex-wrap rounded-xl bg-white border border-slate-200 p-1 shadow-2xs"
+          >
+            {(
+              [
+                { id: 'hilbert', label: '1. Stress Cycle Phase', icon: <Compass className="h-3.5 w-3.5" /> },
+                { id: 'hawkes', label: '2. Spillover & Contagion', icon: <GitBranch className="h-3.5 w-3.5" /> },
+                { id: 'sheaf', label: '3. Pastoral Triage & Masking', icon: <Layers className="h-3.5 w-3.5" /> },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={focusedMonitor === tab.id}
+                onClick={() => setFocusedMonitor(tab.id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                  focusedMonitor === tab.id
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+          <span className="text-xs text-slate-500">
+            Click any summary card above or switch monitor tabs to inspect
+          </span>
+        </div>
+      )}
+
+      {/* RETROSPECTIVE OVERLAY TOGGLE: FROZEN BASELINE VS. ESOTERIC RESIDUAL ADJUSTMENT (Advanced Only) */}
+      {advanced && retroOverlay && (
         <Card
           className="border-slate-200/90 bg-white"
           data-testid="retrospective-overlay-panel"
@@ -631,21 +710,28 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
       )}
 
       {/* VISUAL SPEC 1: HILBERT STRESS-CYCLE PHASE CLOCK */}
+      {(advanced || focusedMonitor === 'hilbert') && (
       <Card className="scroll-mt-24" data-testid="hilbert-phase-clock-panel">
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Compass className="h-5 w-5 text-indigo-600" />
               <CardTitle>
-                1. Hilbert Stress-Cycle Phase Clock (Warped 190-Day Instructional Manifold)
+                {advanced
+                  ? '1. Hilbert Stress-Cycle Phase Clock (Warped 190-Day Instructional Manifold)'
+                  : 'Term Stress-Cycle Phase Clock'}
               </CardTitle>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="slate">Module f01 · Analytic Signal z(t) = r(t)e^iφ(t)</Badge>
-            </div>
+            {advanced && (
+              <div className="flex items-center gap-2">
+                <Badge variant="slate">Module f01 · Analytic Signal z(t) = r(t)e^iφ(t)</Badge>
+              </div>
+            )}
           </div>
           <CardDescription>
-            Polar Argand trajectory normalized by training-fold MAD (1.0σ = normal termly oscillation; 2.0σ dashed crimson = acute amplitude breach). Hollow diamonds mark weekend/holiday phase freezes.
+            {advanced
+              ? 'Polar Argand trajectory normalized by training-fold MAD (1.0σ = normal termly oscillation; 2.0σ dashed crimson = acute amplitude breach). Hollow diamonds mark weekend/holiday phase freezes.'
+              : 'Tracks where the college sits in its termly safeguarding rhythm (1.0σ = typical term oscillation; dashed red ring = acute elevation).'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1026,23 +1112,31 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
           </div>
         </CardContent>
       </Card>
+      )}
 
       {/* VISUAL SPEC 2: HAWKES CONTAGION CASCADE & BRANCHING MONITOR */}
+      {(advanced || focusedMonitor === 'hawkes') && (
       <Card className="scroll-mt-24" data-testid="hawkes-cascade-panel">
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <GitBranch className="h-5 w-5 text-teal-600" />
               <CardTitle>
-                2. Hawkes Contagion Cascade &amp; Subcritical Branching Monitor
+                {advanced
+                  ? '2. Hawkes Contagion Cascade & Subcritical Branching Monitor'
+                  : 'Spillover & Contagion Cascade Monitor'}
               </CardTitle>
             </div>
             <Badge variant="slate">
-              Module f03 · ρ(Γ) = {hawkes.current.spectral_radius.toFixed(2)} ({hawkes.current.regime.label})
+              {advanced
+                ? `Module f03 · ρ(Γ) = ${hawkes.current.spectral_radius.toFixed(2)} (${hawkes.current.regime.label})`
+                : hawkes.current.regime.label}
             </Badge>
           </div>
           <CardDescription>
-            Separates routine seasonal demand (muted slate) from self- and cross-exciting category cascades, with a 5-day causal zero-shock relaxation cone (t, t+5].
+            {advanced
+              ? 'Separates routine seasonal demand (muted slate) from self- and cross-exciting category cascades, with a 5-day causal zero-shock relaxation cone (t, t+5].'
+              : 'Separates routine seasonal demand (grey) from cross-category spillover waves, with a 5-day near-term decay outlook.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1437,28 +1531,37 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
           </div>
         </CardContent>
       </Card>
+      )}
 
       {/* VISUAL SPEC 3: SHEAF FRUSTRATION & CONTEXTUAL MASKING ALERT BOARD */}
+      {(advanced || focusedMonitor === 'sheaf') && (
       <Card className="scroll-mt-24" data-testid="sheaf-frustration-panel">
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Layers className="h-5 w-5 text-amber-600" />
               <CardTitle>
-                3. Sheaf Frustration &amp; Contextual Masking Pastoral Triage Board
+                {advanced
+                  ? '3. Sheaf Frustration & Contextual Masking Pastoral Triage Board'
+                  : 'Pastoral Triage & Hidden Cohort Risk'}
               </CardTitle>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="teal">{sheaf.topology_mode}</Badge>
-              <Badge variant="slate">Module f08 · L_F = δ^T δ</Badge>
-            </div>
+            {advanced && (
+              <div className="flex items-center gap-2">
+                <Badge variant="teal">{sheaf.topology_mode}</Badge>
+                <Badge variant="slate">Module f08 · L_F = δ^T δ</Badge>
+              </div>
+            )}
           </div>
           <CardDescription>
-            Detects cohomological disagreement across connected cohorts when high surface attendance masks sharp drops in workshop engagement or rising low-level pastoral friction ahead of referral crests.
+            {advanced
+              ? 'Detects cohomological disagreement across connected cohorts when high surface attendance masks sharp drops in workshop engagement or rising low-level pastoral friction ahead of referral crests.'
+              : 'Highlights cohorts where headline attendance looks stable while workshop engagement or pastoral friction diverges from peers.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          {/* Top Strip: Rolling 60-Day Global Sheaf Dirichlet Energy Timeline */}
+          {/* Top Strip (Advanced Only): Rolling 60-Day Global Sheaf Dirichlet Energy Timeline */}
+          {advanced && (
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-bold text-slate-800">
@@ -1531,6 +1634,7 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
               </text>
             </svg>
           </div>
+          )}
 
           {/* Bottom Split: Left (~55%) Fixed Cohort Topology + Right (~45%) Ranked Contextual Masking Cards */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
@@ -1764,9 +1868,10 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
           </div>
         </CardContent>
       </Card>
+      )}
 
-      {/* COLLAPSED BACKFILL AUDIT ACCORDION (Bottom Governance & Causality Ledger) */}
-      {backfillAudit && (
+      {/* COLLAPSED BACKFILL AUDIT ACCORDION (Bottom Governance & Causality Ledger - Advanced Only) */}
+      {advanced && backfillAudit && (
         <Card
           className="border-slate-200/90 bg-white"
           data-testid="backfill-audit-accordion"
@@ -1951,6 +2056,8 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
           )}
         </Card>
       )}
+
+      <AdvancedHintBar summary="All monitors stacked together, rollout mode, residual stacking overlay, Dirichlet energy & backfill audit" />
     </div>
   );
 };

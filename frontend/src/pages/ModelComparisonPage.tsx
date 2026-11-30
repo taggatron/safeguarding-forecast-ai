@@ -31,6 +31,8 @@ import {
   CardContent,
   Badge,
 } from '../components/ui/primitives';
+import { AdvancedHintBar } from '../components/AdvancedHintBar';
+import { useUiPreferences } from '../context/UiPreferencesContext';
 import type {
   BacktestResponse,
   DatasetSummaryResponse,
@@ -74,6 +76,8 @@ export const ModelComparisonPage: React.FC<ModelComparisonPageProps> = ({
   activeModelId,
   isLoading,
 }) => {
+  const { prefs } = useUiPreferences();
+  const advanced = prefs.showAdvancedDetails;
   const [visibleModels, setVisibleModels] = useState<Record<string, boolean>>({
     seasonal_naive: true,
     statistical_count: true,
@@ -505,7 +509,8 @@ export const ModelComparisonPage: React.FC<ModelComparisonPageProps> = ({
         </Card>
       </div>
 
-      {/* Weekly Count-Forecasting Benchmark (NB2 GLM vs. ZINB vs. Tweedie LightGBM) */}
+      {/* Weekly Count-Forecasting Benchmark (NB2 GLM vs. ZINB vs. Tweedie LightGBM - Advanced Only) */}
+      {advanced && (
       <Card className="border-teal-200/80">
         <CardHeader className="bg-slate-50/70 border-b border-slate-100 rounded-t-2xl">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
@@ -671,6 +676,9 @@ export const ModelComparisonPage: React.FC<ModelComparisonPageProps> = ({
           </div>
         </CardContent>
       </Card>
+      )}
+
+      <AdvancedHintBar summary="Weekly count-forecasting benchmark suite (NB2/ZINB/Tweedie), NB2 IRR audit & DSL triage schedule" />
     </div>
   );
 };

@@ -13,6 +13,8 @@ import {
   Lock,
   History,
   Sparkles,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import {
   Card,
@@ -23,6 +25,8 @@ import {
   Badge,
   Button,
 } from '../components/ui/primitives';
+import { AdvancedHintBar } from '../components/AdvancedHintBar';
+import { useUiPreferences } from '../context/UiPreferencesContext';
 import { apiClient } from '../lib/api';
 import type {
   DatasetSummaryResponse,
@@ -56,6 +60,10 @@ export const DataManagementPage: React.FC<DataManagementPageProps> = ({
   onDatasetUpdated,
   onConfigUpdated,
 }) => {
+  const { prefs } = useUiPreferences();
+  const advanced = prefs.showAdvancedDetails;
+  const [showColumnMapper, setShowColumnMapper] = useState<boolean>(false);
+
   // Synthetic generator state
   const [seed, setSeed] = useState<number>(datasetSummary.seed || 42);
   const [numYears, setNumYears] = useState<number>(datasetSummary.full_academic_years || 6);
@@ -191,32 +199,34 @@ export const DataManagementPage: React.FC<DataManagementPageProps> = ({
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="fluid-title font-display font-extrabold text-slate-900">
-              Data Management, CSV Import & Model Governance
+              {advanced ? 'Data Management, CSV Import & Model Governance' : 'Data Management'}
             </h1>
             <Badge variant={datasetSummary.is_synthetic ? 'amber' : 'teal'}>
               Active: {datasetSummary.is_synthetic ? 'Synthetic Demo' : 'Imported Dataset'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-slate-600">
-            Manage synthetic demonstration datasets, validate and import aggregated college CSV statistics, and configure model licensing guardrails.
+            {advanced
+              ? 'Manage synthetic demonstration datasets, validate and import aggregated college CSV statistics, and configure model licensing guardrails.'
+              : 'Switch active datasets or upload and validate aggregated monthly safeguarding CSV counts.'}
           </p>
         </div>
 
         <a
           href="/south_devon_college_safeguarding_template.csv"
           download="south_devon_college_safeguarding_template.csv"
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-teal-700 transition-colors shadow-xs"
+          className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-teal-700 transition-colors shadow-xs shrink-0"
         >
           <Download className="h-4 w-4" />
-          Download Example CSV Template
+          Download CSV Template
         </a>
       </div>
 
       {/* Active Dataset Summary & Dataset Isolation Switcher */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <Card className="xl:col-span-7">
+        <Card className={advanced ? 'xl:col-span-7' : 'xl:col-span-12'}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Database className="h-4 w-4 text-teal-600" />
@@ -302,7 +312,8 @@ export const DataManagementPage: React.FC<DataManagementPageProps> = ({
           </CardContent>
         </Card>
 
-        {/* Synthetic Demo Data Generator Controls */}
+        {/* Synthetic Demo Data Generator Controls (Advanced Only) */}
+        {advanced && (
         <Card className="xl:col-span-5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -405,6 +416,7 @@ export const DataManagementPage: React.FC<DataManagementPageProps> = ({
             </Button>
           </CardContent>
         </Card>
+        )}
       </div>
 
       {/* CSV Drag-and-Drop Import, Column Mapping, and PII Guardrail Validation */}
@@ -414,20 +426,22 @@ export const DataManagementPage: React.FC<DataManagementPageProps> = ({
             <div>
               <CardTitle className="flex items-center gap-2">
                 <FileSpreadsheet className="h-5 w-5 text-teal-600" />
-                Aggregated Safeguarding CSV Import & Validation
+                Aggregated Safeguarding CSV Import &amp; Validation
               </CardTitle>
               <CardDescription>
-                Upload monthly aggregated safeguarding counts. Automatically detects columns, validates missing months and duplicates, and strictly rejects student-level personal data (PII) or case narratives.
+                Upload monthly aggregated safeguarding counts. Automatically checks formatting and blocks student-level personal data (PII) or case notes.
               </CardDescription>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" onClick={handleLoadValidSampleIntoValidator}>
-                Load Sample CSV into Validator
+                Load Sample CSV
               </Button>
-              <Button variant="outline" size="sm" onClick={handleTestPiiGuardrail}>
-                <ShieldCheck className="h-3.5 w-3.5 text-rose-600" />
-                Test PII Rejection Guardrail
-              </Button>
+              {advanced && (
+                <Button variant="outline" size="sm" onClick={handleTestPiiGuardrail}>
+                  <ShieldCheck className="h-3.5 w-3.5 text-rose-600" />
+                  Test PII Rejection Guardrail
+                </Button>
+              )}
             </div>
           </div>
         </CardHeader>
@@ -547,49 +561,72 @@ export const DataManagementPage: React.FC<DataManagementPageProps> = ({
 
               {/* Column Mapping Controls */}
               {validationReport.detected_columns.length > 0 && (
-                <div className="bg-white rounded-xl p-4 border border-slate-200">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold text-slate-900">
-                      Column Mapping (Auto-Recognised & Manually Configurable)
-                    </span>
-                    {selectedFile && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={isValidating}
-                        onClick={() => runCsvValidation(selectedFile, columnMapping)}
-                      >
-                        Re-Validate with Mapping
-                      </Button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {CANONICAL_FIELDS.map((field) => (
-                      <div key={field.key}>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          {field.label}
-                        </label>
-                        <select
-                          value={columnMapping[field.key] || ''}
-                          onChange={(e) =>
-                            setColumnMapping((prev) => ({
-                              ...prev,
-                              [field.key]: e.target.value,
-                            }))
-                          }
-                          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800"
-                        >
-                          <option value="">-- Not Mapped --</option>
-                          {validationReport.detected_columns.map((col) => (
-                            <option key={col} value={col}>
-                              {col}
-                            </option>
-                          ))}
-                        </select>
+                <>
+                  {!advanced && validationReport.can_import && (
+                    <button
+                      type="button"
+                      onClick={() => setShowColumnMapper((v) => !v)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+                    >
+                      {showColumnMapper ? (
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {showColumnMapper
+                          ? 'Hide manual column mapping'
+                          : 'Adjust column mapping (auto-matched)'}
+                      </span>
+                    </button>
+                  )}
+
+                  {(advanced || !validationReport.can_import || showColumnMapper) && (
+                    <div className="bg-white rounded-xl p-4 border border-slate-200">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs font-bold text-slate-900">
+                          Column Mapping (Auto-Recognised &amp; Manually Configurable)
+                        </span>
+                        {selectedFile && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={isValidating}
+                            onClick={() => runCsvValidation(selectedFile, columnMapping)}
+                          >
+                            Re-Validate with Mapping
+                          </Button>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {CANONICAL_FIELDS.map((field) => (
+                          <div key={field.key}>
+                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                              {field.label}
+                            </label>
+                            <select
+                              value={columnMapping[field.key] || ''}
+                              onChange={(e) =>
+                                setColumnMapping((prev) => ({
+                                  ...prev,
+                                  [field.key]: e.target.value,
+                                }))
+                              }
+                              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800"
+                            >
+                              <option value="">-- Not Mapped --</option>
+                              {validationReport.detected_columns.map((col) => (
+                                <option key={col} value={col}>
+                                  {col}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
 
               {/* Preview Rows */}
@@ -629,7 +666,8 @@ export const DataManagementPage: React.FC<DataManagementPageProps> = ({
         </CardContent>
       </Card>
 
-      {/* Model Governance, Licensing & Small-Group Disclosure Controls */}
+      {/* Model Governance, Licensing & Small-Group Disclosure Controls (Advanced Only) */}
+      {advanced && (
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-6">
           <CardHeader>
@@ -808,6 +846,9 @@ export const DataManagementPage: React.FC<DataManagementPageProps> = ({
           </CardContent>
         </Card>
       </div>
+      )}
+
+      <AdvancedHintBar summary="Synthetic data generator, PII guardrail test, model governance, TimesFM licensing & run audit log" />
     </div>
   );
 };

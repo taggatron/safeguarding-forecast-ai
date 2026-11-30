@@ -39,6 +39,8 @@ import {
   CardHeader,
   CardTitle,
 } from '../components/ui/primitives';
+import { AdvancedHintBar } from '../components/AdvancedHintBar';
+import { useUiPreferences } from '../context/UiPreferencesContext';
 import { apiClient } from '../lib/api';
 import type {
   DatasetSummaryResponse,
@@ -84,6 +86,8 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
   selectedPI,
   onSelectPI,
 }) => {
+  const { prefs } = useUiPreferences();
+  const advanced = prefs.showAdvancedDetails;
   const [cadence, setCadence] = useState<'monthly' | 'weekly'>('monthly');
   const [strategyId, setStrategyId] = useState<string>('staged_core_4');
   const [baseModelId, setBaseModelId] = useState<string>('lightgbm_mlforecast');
@@ -311,8 +315,8 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
         </div>
       </div>
 
-      {/* 4-Card Executive & Mathematical KPI Ribbon */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Executive & Mathematical KPI Ribbon */}
+      <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${advanced ? 'xl:grid-cols-4' : 'lg:grid-cols-3'}`}>
         {/* Card 1: Esoteric Horizon Total */}
         <Card className="border-purple-200 bg-purple-50/25">
           <CardHeader className="pb-1.5">
@@ -421,7 +425,8 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
           </CardContent>
         </Card>
 
-        {/* Card 4: Anti-Bloat Conditioning Funnel */}
+        {/* Card 4: Anti-Bloat Conditioning Funnel (Advanced Only) */}
+        {advanced && (
         <Card>
           <CardHeader className="pb-1.5">
             <div className="flex items-center justify-between">
@@ -453,6 +458,7 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
             </p>
           </CardContent>
         </Card>
+        )}
       </div>
 
       {/* Main Two-Column Analytical Layout */}
@@ -612,7 +618,8 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
             </CardContent>
           </Card>
 
-          {/* Interactive 13-Module Mathematical Matrix */}
+          {/* Interactive 13-Module Mathematical Matrix (Advanced Only) */}
+          {advanced && (
           <Card>
             <CardHeader className="border-b border-slate-100 pb-3">
               <div className="flex items-center justify-between">
@@ -686,6 +693,7 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
               </div>
             </CardContent>
           </Card>
+          )}
 
           {/* Scenario Stress-Test Sliders */}
           <Card>
@@ -931,7 +939,7 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
           </Card>
 
           {/* Row 2: Step-by-Step Esoteric Delta + Forward Rough-Path & Hawkes Manifold Evolution */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-6 ${advanced ? 'lg:grid-cols-2' : ''}`}>
             {/* Step-by-Step Esoteric Adjustment Bar Chart */}
             <Card>
               <CardHeader>
@@ -999,7 +1007,8 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
               </CardContent>
             </Card>
 
-            {/* Forward Rough-Path Levy Area & Signature Norm Evolution */}
+            {/* Forward Rough-Path Levy Area & Signature Norm Evolution (Advanced Only) */}
+            {advanced && (
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-2">
@@ -1097,9 +1106,12 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
                 </div>
               </CardContent>
             </Card>
+            )}
           </div>
 
-          {/* Card 3: Admitted Higher-Order Predictors & Anti-Bloat Quarantine Ledger */}
+          {/* Card 3: Admitted Higher-Order Predictors & Anti-Bloat Quarantine Ledger (Advanced Only) */}
+          {advanced && (
+          <>
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1303,8 +1315,12 @@ export const EsotericForecastPage: React.FC<EsotericForecastPageProps> = ({
               </div>
             </CardContent>
           </Card>
+          </>
+          )}
         </div>
       </div>
+
+      <AdvancedHintBar summary="13-module (f01–f13) matrix, rough-path manifold trajectory, conditioning ledger & holdout schedule" />
     </div>
   );
 };

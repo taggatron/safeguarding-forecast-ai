@@ -32,6 +32,8 @@ import {
   Badge,
   Button,
 } from '../components/ui/primitives';
+import { AdvancedHintBar } from '../components/AdvancedHintBar';
+import { useUiPreferences } from '../context/UiPreferencesContext';
 import type {
   DatasetSummaryResponse,
   ForecastResponse,
@@ -78,6 +80,8 @@ export const ForecastExplorerPage: React.FC<ForecastExplorerPageProps> = ({
   onResetScenario,
   isLoading,
 }) => {
+  const { prefs } = useUiPreferences();
+  const advanced = prefs.showAdvancedDetails;
   const caps = forecastData.scenario_capabilities;
   const adjSummary = forecastData.annual_summary;
   const baseSummary = forecastData.baseline_annual_summary || adjSummary;
@@ -643,7 +647,8 @@ export const ForecastExplorerPage: React.FC<ForecastExplorerPageProps> = ({
                 )}
               </div>
 
-              {/* Accessible Responsive Table */}
+              {/* Accessible Responsive Table (Advanced Only) */}
+              {advanced && (
               <div
                 tabIndex={0}
                 role="region"
@@ -703,10 +708,13 @@ export const ForecastExplorerPage: React.FC<ForecastExplorerPageProps> = ({
                   </tbody>
                 </table>
               </div>
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
+
+      <AdvancedHintBar summary="Month-by-month scenario comparison table and assumed cohort parameters" />
     </div>
   );
 };
