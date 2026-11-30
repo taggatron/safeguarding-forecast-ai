@@ -19,7 +19,13 @@ models
 tests
 /Feature_Bloat_vs_Sample_Size_Audit.pdf
 /South_Devon_College_Safeguarding_Staff_Deployment_Briefing.pdf
+Principal_Briefing*.pdf
+**/Principal_Briefing*.pdf
+.env
+.env.*
+.env*.local
 *.db
+*.sqlite*
 *.log
 .DS_Store
 **/.DS_Store
