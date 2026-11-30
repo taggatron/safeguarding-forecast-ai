@@ -801,7 +801,13 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               )}
             </div>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-2.5 md:grid-cols-2 text-xs sm:text-sm text-slate-200">
+          <CardContent
+            className={
+              advanced
+                ? 'space-y-2.5 text-xs sm:text-sm text-slate-200'
+                : 'grid grid-cols-1 gap-2.5 md:grid-cols-2 text-xs sm:text-sm text-slate-200'
+            }
+          >
             {forecastData.planning_insights.map((insight, idx) => (
               <div
                 key={idx}

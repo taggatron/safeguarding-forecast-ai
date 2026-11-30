@@ -261,7 +261,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ activeTab, onSel
               In-Page Features
             </span>
 
-            <label className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 cursor-pointer hover:bg-slate-50 transition-colors">
+            <div className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 hover:bg-slate-50 transition-colors">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
                   <Eye className="h-4 w-4 text-teal-600" />
@@ -271,17 +271,24 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ activeTab, onSel
                   Unlocks model selectors, deeper statistical tables, simulators, and audit panels on each page.
                 </p>
               </div>
-              <div className="pt-0.5 shrink-0">
-                <input
-                  type="checkbox"
-                  data-testid="toggle-advanced-details"
-                  checked={prefs.showAdvancedDetails}
-                  onChange={(e) => setShowAdvancedDetails(e.target.checked)}
-                  className="sr-only peer"
+              <button
+                type="button"
+                role="switch"
+                aria-checked={prefs.showAdvancedDetails}
+                aria-label="Show advanced diagnostics and controls on pages"
+                data-testid="toggle-advanced-details"
+                onClick={() => setShowAdvancedDetails(!prefs.showAdvancedDetails)}
+                className={`mt-0.5 relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${
+                  prefs.showAdvancedDetails ? 'bg-teal-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform ${
+                    prefs.showAdvancedDetails ? 'translate-x-5.5' : 'translate-x-0.5'
+                  }`}
                 />
-                <div className="relative h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-600 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-5" />
-              </div>
-            </label>
+              </button>
+            </div>
 
             {/* Contextual hint for current page */}
             {currentHint && (
@@ -342,16 +349,24 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ activeTab, onSel
                         </div>
                       </div>
 
-                      <label className="shrink-0 cursor-pointer pt-0.5" title={`Show ${tab.label} in navigation bar`}>
-                        <input
-                          type="checkbox"
-                          data-testid={`pin-tab-${tab.id}`}
-                          checked={pinned}
-                          onChange={() => toggleAdvancedTab(tab.id)}
-                          className="sr-only peer"
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={pinned}
+                        aria-label={`Show ${tab.label} in navigation bar`}
+                        data-testid={`pin-tab-${tab.id}`}
+                        onClick={() => toggleAdvancedTab(tab.id)}
+                        title={`Show ${tab.label} in navigation bar`}
+                        className={`mt-0.5 relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${
+                          pinned ? 'bg-teal-600' : 'bg-slate-300'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+                            pinned ? 'translate-x-4.5' : 'translate-x-0.5'
+                          }`}
                         />
-                        <div className="relative h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-teal-600 after:absolute after:top-0.5 after:left-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-4" />
-                      </label>
+                      </button>
                     </div>
 
                     <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2">

@@ -299,12 +299,25 @@ export const EsotericTelemetryPage: React.FC<EsotericTelemetryPageProps> = ({
           return (
             <Card
               key={kpi.id}
+              role={!advanced ? 'button' : undefined}
+              tabIndex={!advanced ? 0 : undefined}
+              aria-pressed={!advanced ? isSelected : undefined}
               onClick={!advanced ? () => setFocusedMonitor(monKey) : undefined}
+              onKeyDown={
+                !advanced
+                  ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setFocusedMonitor(monKey);
+                      }
+                    }
+                  : undefined
+              }
               className={`relative overflow-hidden border-l-4 ${
                 !advanced
                   ? isSelected
-                    ? 'cursor-pointer ring-2 ring-teal-500/35 border-teal-300 shadow-sm'
-                    : 'cursor-pointer hover:border-slate-300 hover:shadow-sm'
+                    ? 'cursor-pointer ring-2 ring-teal-500/35 border-teal-300 shadow-sm focus:outline-none focus-visible:ring-teal-600'
+                    : 'cursor-pointer hover:border-slate-300 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500'
                   : ''
               }`}
               style={{ borderLeftColor: kpi.status_color }}

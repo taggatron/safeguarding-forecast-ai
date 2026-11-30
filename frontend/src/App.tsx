@@ -295,7 +295,7 @@ function DashboardShell() {
                 <Settings className="h-3.5 w-3.5" />
                 <span>Settings</span>
                 {activeAdvancedCount > 0 && (
-                  <span className="rounded-full bg-teal-400 px-1.5 py-0.2 text-[10px] font-extrabold text-slate-950">
+                  <span className="rounded-full bg-teal-400 px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-slate-950">
                     {mode === 'advanced' ? 'Adv' : activeAdvancedCount}
                   </span>
                 )}
@@ -374,7 +374,7 @@ function DashboardShell() {
                 <Settings className="h-3.5 w-3.5" />
                 <span>Settings</span>
                 {activeAdvancedCount > 0 && (
-                  <span className="rounded-full bg-teal-400 px-1.5 py-0.2 text-[10px] font-extrabold text-slate-950">
+                  <span className="rounded-full bg-teal-400 px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-slate-950">
                     {mode === 'advanced' ? 'Adv' : activeAdvancedCount}
                   </span>
                 )}
@@ -503,34 +503,50 @@ function DashboardShell() {
               />
             )}
 
-            {activeTab === 'comparison' && backtestData && (
-              <ModelComparisonPage
-                datasetSummary={datasetSummary}
-                backtestData={backtestData}
-                modelsAvailability={modelsAvailability.models}
-                selectedProvision={selectedProvision}
-                onSelectProvision={setSelectedProvision}
-                selectedCategory={selectedCategory}
-                onSelectCategory={setSelectedCategory}
-                backtestHorizon={backtestHorizon}
-                onSelectBacktestHorizon={setBacktestHorizon}
-                onSelectActiveModel={setSelectedModel}
-                activeModelId={selectedModel}
-                isLoading={isLoading}
-              />
-            )}
+            {activeTab === 'comparison' &&
+              (backtestData ? (
+                <ModelComparisonPage
+                  datasetSummary={datasetSummary}
+                  backtestData={backtestData}
+                  modelsAvailability={modelsAvailability.models}
+                  selectedProvision={selectedProvision}
+                  onSelectProvision={setSelectedProvision}
+                  selectedCategory={selectedCategory}
+                  onSelectCategory={setSelectedCategory}
+                  backtestHorizon={backtestHorizon}
+                  onSelectBacktestHorizon={setBacktestHorizon}
+                  onSelectActiveModel={setSelectedModel}
+                  activeModelId={selectedModel}
+                  isLoading={isLoading}
+                />
+              ) : (
+                <div className="flex h-72 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-8">
+                  <div className="h-7 w-7 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
+                  <p className="text-sm font-semibold text-slate-700">
+                    Loading model benchmarks...
+                  </p>
+                </div>
+              ))}
 
-            {activeTab === 'trends' && trendsData && (
-              <TrendsInsightsPage
-                datasetSummary={datasetSummary}
-                trendsData={trendsData}
-                selectedProvision={selectedProvision}
-                onSelectProvision={setSelectedProvision}
-                selectedCategory={selectedCategory}
-                onSelectCategory={setSelectedCategory}
-                isLoading={isLoading}
-              />
-            )}
+            {activeTab === 'trends' &&
+              (trendsData ? (
+                <TrendsInsightsPage
+                  datasetSummary={datasetSummary}
+                  trendsData={trendsData}
+                  selectedProvision={selectedProvision}
+                  onSelectProvision={setSelectedProvision}
+                  selectedCategory={selectedCategory}
+                  onSelectCategory={setSelectedCategory}
+                  isLoading={isLoading}
+                />
+              ) : (
+                <div className="flex h-72 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-8">
+                  <div className="h-7 w-7 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
+                  <p className="text-sm font-semibold text-slate-700">
+                    Loading historical trends &amp; insights...
+                  </p>
+                </div>
+              ))}
 
             {activeTab === 'telemetry' && (
               <EsotericTelemetryPage
